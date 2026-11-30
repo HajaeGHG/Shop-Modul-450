@@ -7,6 +7,7 @@ import com.shop.service.*;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,8 +15,8 @@ public class ShopApp {
 
     public static void main(String[] args) throws Exception {
         // Verbindung (In-Memory H2, bleibt offen solange JVM läuft)
-        Connection conn = DriverManager.getConnection(
-            "jdbc:h2:tcp://localhost/./shopdb", "sa", "");
+        Connection conn = DriverManager.getConnection("jdbc:h2:tcp://localhost/./shopdb", "sa", "");
+
         // Schema anlegen
         CustomerRepository customerRepo = new CustomerRepository(conn);
         ProductRepository productRepo = new ProductRepository(conn);
@@ -25,7 +26,14 @@ public class ShopApp {
         productRepo.initSchema();
         orderRepo.initSchema();
 
-        // Beispieldaten
+        // Vor dem Seeden aufräumen (persistent DB!)
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute("DELETE FROM order_items");
+            stmt.execute("DELETE FROM orders");
+            stmt.execute("DELETE FROM products");
+            stmt.execute("DELETE FROM customers");
+        }
+                // Beispieldaten
         seedProducts(productRepo);
 
         // Services verdrahten
