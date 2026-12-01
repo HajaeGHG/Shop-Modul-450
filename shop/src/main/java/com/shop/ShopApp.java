@@ -13,9 +13,11 @@ import java.util.List;
 
 public class ShopApp {
 
+    private static final String DEFAULT_DB_URL = "jdbc:h2:tcp://localhost/./shopdb";
+
     public static void main(String[] args) throws Exception {
-        // Verbindung (In-Memory H2, bleibt offen solange JVM läuft)
-        Connection conn = DriverManager.getConnection("jdbc:h2:tcp://localhost/./shopdb", "sa", "");
+        // Verbindung zum H2-TCP-Server; URL über -Dshop.db.url überschreibbar (z.B. für Integrationstests)
+        Connection conn = DriverManager.getConnection(System.getProperty("shop.db.url", DEFAULT_DB_URL), "sa", "");
 
         // Schema anlegen
         CustomerRepository customerRepo = new CustomerRepository(conn);
